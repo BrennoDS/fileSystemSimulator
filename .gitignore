@@ -5,3 +5,7 @@ simulador
 # Arquivos temporários e resultados locais (ajuste se quiser versionar)
 *.tmp
 *.out
+*.csv
+
+#Pastas para figuras de gráficos
+./figuras

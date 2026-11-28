@@ -9,10 +9,23 @@ diretos=4
 arquivos=0
 ---
 criar A 1500
+mapa
+linha
 criar B 2048
+mapa
+linha
 criar C 1000
+mapa
+linha
 remover B
+mapa
+linha
 criar D 3000
+mapa
+linha
 criar E 2500
+mapa
+linha
 ler D 2600
 mapa
+linha
