@@ -27,6 +27,11 @@ func (c *Contigua) Nomes() []string {
 	return nomes
 }
 
+func (c *Contigua) Tamanho(nome string) (int, bool) {
+	a, ok := c.arqs[nome]
+	return a.Tamanho, ok
+}
+
 // escolher aplica a política e devolve o início do buraco escolhido.
 // Os buracos vêm em ordem de endereço; com "<" e ">" estritos, o empate
 // fica com o buraco de menor endereço (regra 2 da Seção 3).
@@ -56,6 +61,9 @@ func escolher(buracos []Buraco, n int, politica string) (int, bool) {
 }
 
 func (c *Contigua) Criar(nome string, tamanho int) ResCriar {
+	if tamanho <= 0 {
+		return ResCriar{Falha: TamanhoInvalido}
+	}
 	if _, existe := c.arqs[nome]; existe {
 		return ResCriar{Falha: NomeExistente}
 	}
@@ -88,10 +96,35 @@ func (c *Contigua) Criar(nome string, tamanho int) ResCriar {
 // compactar move os arquivos para o início do disco, sem buracos, mantendo a
 // ordem. Cada arquivo que muda de lugar conta TODOS os seus blocos em
 // c.cnt.BlocosMovidos.
-// TODO (de vocês): 1) ordenar os arquivos por Inicio; 2) manter um cursor
-// "próximo bloco livre"; 3) se Inicio != cursor, liberar os blocos antigos,
-// ocupar os novos e atualizar c.arqs; 4) somar BlocosMovidos.
-func (c *Contigua) compactar() {}
+func (c *Contigua) compactar() {
+	type item struct {
+		nome string
+		arq  arqContiguo
+	}
+	itens := make([]item, 0, len(c.arqs))
+	for nome, arq := range c.arqs {
+		itens = append(itens, item{nome: nome, arq: arq})
+	}
+	sort.Slice(itens, func(i, j int) bool {
+		return itens[i].arq.Inicio < itens[j].arq.Inicio
+	})
+
+	cursor := 0
+	for _, it := range itens {
+		if it.arq.Inicio != cursor {
+			for i := it.arq.Inicio; i < it.arq.Inicio+it.arq.NBlocos; i++ {
+				c.d.Liberar(i)
+			}
+			for i := cursor; i < cursor+it.arq.NBlocos; i++ {
+				c.d.Ocupar(i, it.nome, false)
+			}
+			it.arq.Inicio = cursor
+			c.arqs[it.nome] = it.arq
+			c.cnt.BlocosMovidos += it.arq.NBlocos
+		}
+		cursor += it.arq.NBlocos
+	}
+}
 
 func (c *Contigua) Remover(nome string) ([]int, bool) {
 	a, ok := c.arqs[nome]
@@ -112,5 +145,32 @@ func (c *Contigua) Ler(nome string, offset int) (int, int, bool) {
 	if !ok || offset < 0 || offset >= a.Tamanho {
 		return 0, 0, false
 	}
-	return a.Inicio + offset/c.cfg.TamBloco, 1, true
+	bloco := a.Inicio + offset/c.cfg.TamBloco
+	c.registrarLeitura(1)
+	return bloco, 1, true
+}
+
+func (c *Contigua) FragInterna() (int, int) {
+	total := 0
+	for _, a := range c.arqs {
+		total += a.NBlocos*c.cfg.TamBloco - a.Tamanho
+	}
+	return total, len(c.arqs)
+}
+
+func (c *Contigua) EspacoDiscoLocalizacao() int { return 0 }
+
+func (c *Contigua) MemoriaLocalizacao() int { return 0 }
+
+func (c *Contigua) Espalhamento() InfoEspalhamento {
+	n := len(c.arqs)
+	if n == 0 {
+		return InfoEspalhamento{}
+	}
+	return InfoEspalhamento{
+		Arquivos:     n,
+		TotalTrechos: n,
+		MaxTrechos:   1,
+		Fragmentados: 0,
+	}
 }

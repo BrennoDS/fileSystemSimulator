@@ -1,0 +1,117 @@
+package main
+
+import "sort"
+
+// Falha explica por que uma criação não aconteceu.
+type Falha int
+
+const (
+	SemFalha Falha = iota
+	FaltaEspaco
+	FragmentacaoExterna
+	NomeExistente
+	TamanhoInvalido
+	LimiteInode
+)
+
+func (f Falha) String() string {
+	switch f {
+	case FaltaEspaco:
+		return "falta de espaço"
+	case FragmentacaoExterna:
+		return "fragmentação externa"
+	case NomeExistente:
+		return "nome já existe"
+	case TamanhoInvalido:
+		return "tamanho inválido"
+	case LimiteInode:
+		return "excede tamanho máximo do i-node"
+	}
+	return "ok"
+}
+
+type ResCriar struct {
+	Blocos []int // blocos alocados (dados e indiretos, na ordem)
+	Falha  Falha
+}
+
+// Contadores acumula métricas históricas que não dá para deduzir olhando só o disco atual.
+type Contadores struct {
+	FalhasEspaco       int
+	FalhasFragmentacao int
+	FalhasLimiteInode  int
+	BlocosMovidos      int
+	AcessosLeitura     int
+	TotalLeiturasDisco int
+}
+
+// InfoEspalhamento resume em quantos trechos contíguos os arquivos existentes ficaram.
+type InfoEspalhamento struct {
+	Arquivos     int
+	TotalTrechos int
+	MaxTrechos   int
+	Fragmentados int // arquivos com mais de 1 trecho contíguo
+}
+
+// Mecanismo é o contrato que os quatro mecanismos cumprem.
+type Mecanismo interface {
+	Nome() string
+	Criar(nome string, tamanho int) ResCriar
+	Remover(nome string) (blocos []int, ok bool)
+	// Ler devolve o bloco que contém o byte e quantas leituras de disco custou.
+	Ler(nome string, offset int) (bloco, leituras int, ok bool)
+	Nomes() []string // arquivos existentes ordenados (usado pela carga automática)
+	Tamanho(nome string) (int, bool)
+	Disco() *Disco
+	Contadores() *Contadores
+	Config() Config
+
+	// Métricas obrigatórias dependentes das estruturas internas do mecanismo.
+	FragInterna() (totalBytes int, qtdArquivos int)
+	EspacoDiscoLocalizacao() int // bytes em disco (ponteiros da encadeada ou blocos indiretos)
+	MemoriaLocalizacao() int     // bytes em memória (FAT inteira ou 4*(D+3) por i-node)
+	Espalhamento() InfoEspalhamento
+}
+
+// base reúne o que os quatro mecanismos têm em comum.
+type base struct {
+	cfg Config
+	d   *Disco
+	cnt Contadores
+}
+
+func novaBase(cfg Config) base {
+	return base{cfg: cfg, d: NovoDisco(cfg.Blocos, cfg.TamBloco)}
+}
+
+func (b *base) Disco() *Disco           { return b.d }
+func (b *base) Contadores() *Contadores { return &b.cnt }
+func (b *base) Config() Config          { return b.cfg }
+
+func (b *base) registrarLeitura(leituras int) {
+	b.cnt.AcessosLeitura++
+	b.cnt.TotalLeiturasDisco += leituras
+}
+
+// blocosPara: quantos blocos de dados um arquivo de 'tamanho' (> 0) bytes precisa
+// quando o bloco guarda 'util' bytes úteis.
+func blocosPara(tamanho, util int) int {
+	return (tamanho + util - 1) / util
+}
+
+// contarTrechos conta em quantos trechos contíguos separados os blocos de um arquivo ficaram.
+func contarTrechos(blocos []int) int {
+	if len(blocos) == 0 {
+		return 0
+	}
+	cp := make([]int, len(blocos))
+	copy(cp, blocos)
+	sort.Ints(cp)
+	trechos := 1
+	for i := 1; i < len(cp); i++ {
+		if cp[i] != cp[i-1]+1 {
+			trechos++
+		}
+	}
+	return trechos
+}

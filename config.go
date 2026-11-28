@@ -36,7 +36,7 @@ func ConfigPadrao() Config {
 }
 
 // LerSetup lê o arquivo de setup: linhas chave=valor, depois (opcional) "---"
-// e comandos. Devolve a configuração e a lista de comandos.
+// e comandos. Devolve a configuração validada e a lista de comandos.
 func LerSetup(caminho string) (Config, []string, error) {
 	cfg := ConfigPadrao()
 	f, err := os.Open(caminho)
@@ -70,7 +70,13 @@ func LerSetup(caminho string) (Config, []string, error) {
 			return cfg, nil, err
 		}
 	}
-	return cfg, comandos, sc.Err()
+	if err := sc.Err(); err != nil {
+		return cfg, nil, err
+	}
+	if err := validarConfig(cfg); err != nil {
+		return cfg, nil, err
+	}
+	return cfg, comandos, nil
 }
 
 func aplicar(cfg *Config, chave, valor string) error {
@@ -87,7 +93,14 @@ func aplicar(cfg *Config, chave, valor string) error {
 	case "politica":
 		cfg.Politica = valor
 	case "compactacao":
-		cfg.Compactacao = valor == "sim"
+		switch valor {
+		case "sim":
+			cfg.Compactacao = true
+		case "nao":
+			cfg.Compactacao = false
+		default:
+			return fmt.Errorf("valor inválido para compactacao: %q (use sim ou nao)", valor)
+		}
 	case "diretos":
 		cfg.Diretos, err = strconv.Atoi(valor)
 	case "arquivos":
@@ -107,6 +120,52 @@ func aplicar(cfg *Config, chave, valor string) error {
 	}
 	if err != nil {
 		return fmt.Errorf("valor inválido para %s: %q", chave, valor)
+	}
+	return nil
+}
+
+func validarConfig(cfg Config) error {
+	switch cfg.Metodo {
+	case "contigua", "encadeada", "fat", "inode", "todos":
+	default:
+		return fmt.Errorf("metodo inválido: %q", cfg.Metodo)
+	}
+	if cfg.Blocos <= 0 {
+		return fmt.Errorf("blocos deve ser positivo: %d", cfg.Blocos)
+	}
+	if cfg.TamBloco <= 0 {
+		return fmt.Errorf("tam_bloco deve ser positivo: %d", cfg.TamBloco)
+	}
+	if cfg.TamPonteiro <= 0 {
+		return fmt.Errorf("tam_ponteiro deve ser positivo: %d", cfg.TamPonteiro)
+	}
+	if cfg.TamBloco <= cfg.TamPonteiro {
+		return fmt.Errorf("tam_bloco (%d) deve ser maior que tam_ponteiro (%d)", cfg.TamBloco, cfg.TamPonteiro)
+	}
+	switch cfg.Politica {
+	case "first", "best", "worst":
+	default:
+		return fmt.Errorf("politica inválida: %q", cfg.Politica)
+	}
+	if cfg.Diretos < 0 {
+		return fmt.Errorf("diretos não pode ser negativo: %d", cfg.Diretos)
+	}
+	if cfg.Arquivos < 0 {
+		return fmt.Errorf("arquivos não pode ser negativo: %d", cfg.Arquivos)
+	}
+	if cfg.TamMin < 0 || cfg.TamMax < cfg.TamMin {
+		return fmt.Errorf("faixa de tamanhos inválida: tam_min=%d, tam_max=%d", cfg.TamMin, cfg.TamMax)
+	}
+	if cfg.Arquivos > 0 && cfg.TamMin <= 0 {
+		return fmt.Errorf("tam_min deve ser positivo na carga automática: %d", cfg.TamMin)
+	}
+	switch cfg.Distribuicao {
+	case "uniforme", "pequenos":
+	default:
+		return fmt.Errorf("distribuicao inválida: %q", cfg.Distribuicao)
+	}
+	if cfg.ProbRemocao < 0 || cfg.ProbRemocao > 1 {
+		return fmt.Errorf("prob_remocao deve estar entre 0 e 1: %v", cfg.ProbRemocao)
 	}
 	return nil
 }

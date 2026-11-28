@@ -1,0 +1,7 @@
+# Binário compilado do simulador
+simulador
+*.exe
+
+# Arquivos temporários e resultados locais (ajuste se quiser versionar)
+*.tmp
+*.out

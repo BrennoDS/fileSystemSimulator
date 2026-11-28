@@ -2,7 +2,7 @@ package main
 
 import "strings"
 
-// Bloco diz de quem é um bloco do disco (só para desenhar o mapa).
+// Bloco diz de quem é um bloco do disco (usado para desenhar o mapa).
 type Bloco struct {
 	Dono     string // "" = livre
 	Indireto bool   // true = bloco indireto de i-node (aparece em minúscula)
@@ -89,10 +89,13 @@ func (d *Disco) Buracos() (qtd, maior int) {
 // Mapa desenha o disco em uma linha (formato da Seção 4).
 func (d *Disco) Mapa() string {
 	var sb strings.Builder
+	sb.Grow(len(d.Blocos))
 	for i, b := range d.Blocos {
 		switch {
 		case d.livre[i]:
 			sb.WriteByte('.')
+		case b.Dono == "":
+			sb.WriteByte('?')
 		case b.Indireto:
 			sb.WriteString(strings.ToLower(b.Dono[:1]))
 		default:
