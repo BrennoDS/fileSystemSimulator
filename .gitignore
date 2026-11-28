@@ -7,5 +7,7 @@ simulador
 *.out
 *.csv
 
-#Pastas para figuras de gráficos
-./figuras
+# Pastas para figuras de gráficos e python
+figuras/
+venv/
+__pycache__/
