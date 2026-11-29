@@ -1,7 +1,6 @@
 package main
 
-import "sort"
-
+import ("sort")
 // Falha explica por que uma criação não aconteceu.
 type Falha int
 

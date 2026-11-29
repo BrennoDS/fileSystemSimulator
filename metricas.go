@@ -4,6 +4,8 @@ import "fmt"
 
 // ResumoMetricas reúne todas as 9 métricas mínimas obrigatórias (Seção 2).
 type ResumoMetricas struct {
+
+	Mecanismo_atual     string
 	BlocosOcupados      int
 	BlocosTotal         int
 	OcupacaoPct         float64
@@ -38,6 +40,7 @@ func ColetarMetricas(m Mecanismo) ResumoMetricas {
 		ocupPct = 100 * float64(ocupados) / float64(total)
 	}
 	qtdBuracos, maiorBuraco := d.Buracos()
+	mecanismo_atual := m.Nome()
 	fragTotal, qtdArqs := m.FragInterna()
 	fragMedia := 0.0
 	if qtdArqs > 0 {
@@ -56,6 +59,7 @@ func ColetarMetricas(m Mecanismo) ResumoMetricas {
 	}
 
 	return ResumoMetricas{
+		Mecanismo_atual:     mecanismo_atual,
 		BlocosOcupados:      ocupados,
 		BlocosTotal:         total,
 		OcupacaoPct:         ocupPct,
@@ -92,7 +96,7 @@ func ImprimirEstat(m Mecanismo) {
 		fmt.Printf("falhas de criação: %d por falta de espaço, %d por fragmentação externa\n",
 			r.FalhasEspaco, r.FalhasFragmentacao)
 	}
-	fmt.Printf("buracos: %d (maior: %d blocos)\n", r.BuracosQtd, r.BuracoMaior)
+	fmt.Printf("buracos: %d (maior: %d blocos e no mecanismo: %s)\n", r.BuracosQtd, r.BuracoMaior, r.Mecanismo_atual)
 	fmt.Printf("fragmentação interna: %d bytes (média: %.1f bytes/arquivo)\n", r.FragInternaTotal, r.FragInternaMedia)
 	fmt.Printf("espaço em disco para localização: %d bytes\n", r.DiscoLocalizacao)
 	fmt.Printf("memória para localização: %d bytes\n", r.MemoriaLocalizacao)

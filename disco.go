@@ -77,12 +77,13 @@ func (d *Disco) ListaBuracos() []Buraco {
 
 // Buracos devolve quantos buracos existem e o tamanho do maior.
 func (d *Disco) Buracos() (qtd, maior int) {
-	for _, b := range d.ListaBuracos() {
-		qtd++
-		if b.Tam > maior {
-			maior = b.Tam
+
+		for _, b := range d.ListaBuracos() {
+			qtd++
+			if b.Tam > maior {
+				maior = b.Tam
+			}
 		}
-	}
 	return
 }
 

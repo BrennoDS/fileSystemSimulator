@@ -121,7 +121,14 @@ func executar(m Mecanismo, linha string, silencioso bool) {
 	switch campos[0] {
 	
 	case "linha":
-		fmt.Println()
+		if len(campos) != 1 {
+
+			println("erro: uso: linha")
+			return
+		}
+		if !silencioso {
+			fmt.Println()
+		}
 	case "criar":
 		if len(campos) != 3 {
 			if !silencioso {
