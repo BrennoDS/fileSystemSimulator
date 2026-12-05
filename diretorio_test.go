@@ -1,3 +1,5 @@
+// Como o simulador_test.go, mas com foco em testar o diretório. 
+// Ele testa a criação de arquivos, remoção, leitura e métricas relacionadas ao diretório.
 package main
 
 import (

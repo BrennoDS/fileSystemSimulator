@@ -1,3 +1,8 @@
+// Arquivo main.go contém a função principal do simulador de sistema de arquivos. 
+// Ele lê o arquivo de configuração, interpreta os comandos e executa as operações no mecanismo de armazenamento escolhido. 
+// O simulador suporta diferentes métodos de alocação (contígua, encadeada, FAT, inode) e pode gerar métricas em formato CSV para análise posterior.
+// Além de ditar erros de comando, ele também valida a criação de arquivos, remoção, leitura e impressão do estado do disco e das métricas coletadas.
+
 package main
 
 import (

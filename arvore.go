@@ -1,3 +1,5 @@
+// Arquivo arvore.go contém a implementação do mecanismo de alocação em árvore, que acrescenta diretórios sobre qualquer outro mecanismo de alocação.
+
 package main
 
 import "strings"
@@ -18,6 +20,7 @@ type Arvore struct {
 	entradas map[string]int  // entradas de cada diretório; a raiz é ""
 }
 
+// NovaArvore cria um mecanismo de alocação em árvore, acrescentando diretórios
 func NovaArvore(inner Mecanismo) *Arvore {
 	return &Arvore{inner: inner, dirs: map[string]bool{}, entradas: map[string]int{"": 0}}
 }

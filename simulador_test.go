@@ -1,3 +1,7 @@
+// Esse arquivo vem da lógica de GO de poder fazer testes unitários, e não é parte do código principal. 
+// Ele contém testes para validar o comportamento das diferentes 
+// implementações de sistemas de arquivos simulados (Contigua, Encadeada, FAT, Inode) e suas métricas.
+
 package main
 
 import (
@@ -19,7 +23,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 		cfg.Diretos = 4
 		return cfg
 	}
-
+	// Contigua com compactação: A(1500: 3 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
 	t.Run("ContiguaComCompactacao", func(t *testing.T) {
 		cfg := baseCfg()
 		cfg.Compactacao = true
@@ -51,6 +55,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 		}
 	})
 
+	// Encadeada: A(1500: 3 bl), B(2048: 5 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
 	t.Run("Encadeada", func(t *testing.T) {
 		e := NovaEncadeada(baseCfg())
 
@@ -80,6 +85,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 		}
 	})
 
+	// FAT: A(1500: 3 bl), B(2048: 5 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
 	t.Run("FAT", func(t *testing.T) {
 		f := NovaFAT(baseCfg())
 
@@ -109,6 +115,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 		}
 	})
 
+	//Inode: A(1500: 3 bl), B(2048: 5 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
 	t.Run("Inode", func(t *testing.T) {
 		n := NovoInode(baseCfg())
 
@@ -134,6 +141,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 	})
 }
 
+//Aplica continua porém agora usando política best e worst, para validar que o empate entre buracos de mesmo tamanho é resolvido pelo menor endereço.
 func TestContiguaBestWorstEmpate(t *testing.T) {
 	preparar := func(politica string) *Contigua {
 		cfg := ConfigPadrao()
@@ -172,6 +180,7 @@ func TestContiguaBestWorstEmpate(t *testing.T) {
 	}
 }
 
+// TestContiguaFirstBestWorstDiferenca valida que as políticas first, best e worst produzem resultados diferentes quando há buracos de tamanhos distintos.
 func TestContiguaFirstBestWorstDiferenca(t *testing.T) {
 	// Buracos distintos: [0..4] (tam 5), [6..8] (tam 3), [10..15] (tam 6)
 	preparar := func(politica string) *Contigua {
@@ -204,6 +213,7 @@ func TestContiguaFirstBestWorstDiferenca(t *testing.T) {
 	}
 }
 
+//TestInodeIndiretoDuploELimite valida a criação de arquivos com indireto duplo e o limite do i-node.
 func TestInodeIndiretoDuploELimite(t *testing.T) {
 	cfg := ConfigPadrao()
 	cfg.Blocos = 16
@@ -278,6 +288,7 @@ func TestInodeIndiretoDuploELimite(t *testing.T) {
 	}
 }
 
+// TesteciracaoAtomicaEComandosInvalidos valida que a criação de arquivos é atômica e que comandos inválidos não alteram o estado do sistema.
 func TestCriacaoAtomicaEComandosInvalidos(t *testing.T) {
 	cfg := ConfigPadrao()
 	cfg.Blocos, cfg.TamBloco, cfg.TamPonteiro, cfg.Diretos = 4, 100, 4, 2
@@ -332,6 +343,7 @@ func TestCriacaoAtomicaEComandosInvalidos(t *testing.T) {
 	}
 }
 
+// TestMetricasExatas valida que as métricas coletadas correspondem exatamente aos cálculos esperados para os casos de teste.
 func TestMetricasExatas(t *testing.T) {
 	cfg := ConfigPadrao()
 	cfg.Blocos, cfg.TamBloco, cfg.TamPonteiro, cfg.Diretos = 16, 512, 4, 4
@@ -376,6 +388,7 @@ func TestMetricasExatas(t *testing.T) {
 	}
 }
 
+// TestLerSetupEValidacoes valida a leitura de arquivos de configuração e comandos, espaços, comentários e linhas vazias.
 func TestLerSetupEValidacoes(t *testing.T) {
 	dir := t.TempDir()
 	// Arquivo com CRLF, espaços em torno de '=', comentários e linhas vazias
@@ -414,6 +427,7 @@ func TestLerSetupEValidacoes(t *testing.T) {
 	}
 }
 
+// TestCargaAutomaticaReprodutibilidade valida que a carga automática é determinística para a mesma semente e que os resultados das métricas são consistentes entre execuções.
 func TestCargaAutomaticaReprodutibilidade(t *testing.T) {
 	cfg := ConfigPadrao()
 	cfg.Blocos = 256

@@ -1,3 +1,5 @@
+// Arquivo inode.go contém a implementação do mecanismo de alocação baseado em i-nodes.
+
 package main
 
 import "sort"

@@ -1,3 +1,4 @@
+// Arquivo disco.go contém a implementação da estrutura de dados que simula o disco do sistema de arquivos.
 package main
 
 import "strings"

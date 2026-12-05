@@ -1,3 +1,4 @@
+// Esse arquivo tem a função de criar configurações padrões para caso não venha no setup, ler o setup e validar a configuração lida.
 package main
 
 import (

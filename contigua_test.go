@@ -1,3 +1,4 @@
+// Como o simulador_test.go, mas com foco em testar o método contíguo.
 package main
 
 import "testing"

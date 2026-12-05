@@ -1,3 +1,4 @@
+// Arquivo encadeada.go contém a implementação do mecanismo de alocação encadeada.
 package main
 
 import "sort"

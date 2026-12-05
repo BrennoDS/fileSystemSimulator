@@ -1,3 +1,6 @@
+// Este arquivo tem função de pegar todas as métricas pedidas no documento que são necessárias para o relatório final. 
+// Ele coleta as métricas de um mecanismo e imprime no formato desejado, seja em texto ou CSV.
+
 package main
 
 import "fmt"

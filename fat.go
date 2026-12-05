@@ -1,3 +1,5 @@
+// Arquivo fat.go contém a implementação do mecanismo de alocação baseado em FAT (File Allocation Table).
+
 package main
 
 import "sort"

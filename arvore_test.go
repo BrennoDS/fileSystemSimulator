@@ -1,3 +1,4 @@
+// Arquivo arvore_test.go contém testes para o mecanismo de alocação em árvore, que acrescenta diretórios sobre qualquer outro mecanismo de alocação.
 package main
 
 import (
@@ -7,6 +8,7 @@ import (
 
 // Extensão da equipe: diretorio=arvore (mkdir, caminhos como docs/a.txt).
 
+// arvCfg devolve uma configuração com diretório em árvore.
 func arvCfg(blocos, tamEntrada int) Config {
 	cfg := ConfigPadrao()
 	cfg.Blocos, cfg.TamBloco, cfg.TamEntrada = blocos, 512, tamEntrada
@@ -14,8 +16,10 @@ func arvCfg(blocos, tamEntrada int) Config {
 	return cfg
 }
 
+// novo cria um mecanismo de alocação com diretório em árvore.
 var mecanismos = []string{"contigua", "encadeada", "fat", "inode"}
 
+// TestArvoreMkdirEMapa testa mkdir, criação de arquivos e o mapa do disco.
 func TestArvoreMkdirEMapa(t *testing.T) {
 	for _, metodo := range mecanismos {
 		t.Run(metodo, func(t *testing.T) {
@@ -39,6 +43,7 @@ func TestArvoreMkdirEMapa(t *testing.T) {
 	}
 }
 
+//TestArvoreErros testa erros de diretório e validação de caminhos.
 func TestArvoreErros(t *testing.T) {
 	m := novo(arvCfg(16, 128), "contigua").(*Arvore)
 	m.Mkdir("docs")
@@ -66,6 +71,7 @@ func TestArvoreErros(t *testing.T) {
 	}
 }
 
+//TestArvoreCadaDiretorioTemSuaCapacidade testa que cada diretório tem sua própria capacidade de entradas.
 func TestArvoreCadaDiretorioTemSuaCapacidade(t *testing.T) {
 	// 512 / 256 = 2 entradas por diretório.
 	m := novo(arvCfg(32, 256), "fat").(*Arvore)
@@ -86,6 +92,7 @@ func TestArvoreCadaDiretorioTemSuaCapacidade(t *testing.T) {
 	}
 }
 
+//TestArvoreLerCustaUmaLeituraPorNivel testa que ler um arquivo custa uma leitura por nível de diretório.
 func TestArvoreLerCustaUmaLeituraPorNivel(t *testing.T) {
 	m := novo(arvCfg(32, 64), "contigua").(*Arvore)
 	m.Mkdir("a")
@@ -104,6 +111,7 @@ func TestArvoreLerCustaUmaLeituraPorNivel(t *testing.T) {
 	}
 }
 
+//TestArvoreMetricasNaoContamDiretoriosComoArquivos testa que métricas de arquivos não contam diretórios.
 func TestArvoreMetricasNaoContamDiretoriosComoArquivos(t *testing.T) {
 	for _, metodo := range mecanismos {
 		t.Run(metodo, func(t *testing.T) {
@@ -135,6 +143,8 @@ func TestArvoreMetricasNaoContamDiretoriosComoArquivos(t *testing.T) {
 	}
 }
 
+
+//TestArvoreCompactacaoPreservaRaiz testa que a compactação não remove o bloco da raiz.
 func TestArvoreCompactacaoPreservaRaiz(t *testing.T) {
 	cfg := arvCfg(8, 32)
 	cfg.Compactacao = true
@@ -152,6 +162,7 @@ func TestArvoreCompactacaoPreservaRaiz(t *testing.T) {
 	}
 }
 
+//TestMkdirSemArvoreNaoExiste testa que diretório=raiz não cria a camada de árvore.
 func TestMkdirSemArvoreNaoExiste(t *testing.T) {
 	m := novo(dirCfg(16, 512, 32), "contigua")
 	if _, ok := m.(*Arvore); ok {

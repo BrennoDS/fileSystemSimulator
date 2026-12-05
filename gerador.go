@@ -1,3 +1,5 @@
+// Arquivo gerador.go contém a função GerarCarga, que cria uma sequência de passos para simular operações de criação, leitura e remoção de arquivos em um sistema de arquivos.
+
 package main
 
 import (

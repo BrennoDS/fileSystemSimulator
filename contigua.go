@@ -1,3 +1,4 @@
+// Arquivo contigua.go contém a implementação do mecanismo de alocação contígua.
 package main
 
 import "sort"
