@@ -75,9 +75,9 @@ func (c *Contigua) Criar(nome string, tamanho int) ResCriar {
 	ini, ok := escolher(c.d.ListaBuracos(), n, c.cfg.Politica)
 	if !ok {
 		if c.d.QtdLivres() < n {
-			
+
 			c.cnt.FalhasEspaco++
-			
+
 			return ResCriar{Falha: FaltaEspaco}
 		}
 		// Há blocos livres suficientes, mas não contíguos.
@@ -87,7 +87,7 @@ func (c *Contigua) Criar(nome string, tamanho int) ResCriar {
 		}
 		if !ok {
 			c.cnt.FalhasFragmentacao++
-			return ResCriar{ Falha: FragmentacaoExterna}
+			return ResCriar{Falha: FragmentacaoExterna}
 		}
 	}
 	blocos := make([]int, 0, n)
