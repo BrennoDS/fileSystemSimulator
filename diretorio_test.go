@@ -31,9 +31,9 @@ func TestDiretorioRaizReservaBloco0(t *testing.T) {
 				t.Errorf("mapa = %q, o bloco 0 deveria ser '#'", got)
 			}
 			if metodo == "inode" {
-				want := 4 * (m.Config().Diretos + 3)
+				want := 2 * 4 * (m.Config().Diretos + 3) // i-node do arquivo A + i-node da raiz
 				if got := m.MemoriaLocalizacao(); got != want {
-					t.Errorf("MemoriaLocalizacao = %d, esperado %d para o i-node da raiz", got, want)
+					t.Errorf("MemoriaLocalizacao = %d, esperado %d (arquivo A + raiz)", got, want)
 				}
 			}
 		})
