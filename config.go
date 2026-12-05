@@ -23,6 +23,13 @@ type Config struct {
 	Distribuicao string // uniforme ou pequenos
 	ProbRemocao  float64
 	Semente      int64
+	Diretorio    string // nao (padrão), raiz (bloco 0 = diretório plano) ou arvore (bloco 0 = raiz + mkdir)
+	TamEntrada   int    // bytes de uma entrada (diretorio=raiz ou arvore)
+}
+
+// DiretorioEmDisco diz se o bloco 0 guarda o diretório raiz (diretorio=raiz ou arvore).
+func (c Config) DiretorioEmDisco() bool {
+	return c.Diretorio == "raiz" || c.Diretorio == "arvore"
 }
 
 // ConfigPadrao define valores razoáveis para chaves que não aparecerem no setup.
@@ -32,6 +39,7 @@ func ConfigPadrao() Config {
 		Politica: "first", Compactacao: false, Diretos: 12, Arquivos: 0,
 		TamMin: 1024, TamMax: 131072, Distribuicao: "uniforme",
 		ProbRemocao: 0.4, Semente: 42,
+		Diretorio: "nao", TamEntrada: 32,
 	}
 }
 
@@ -115,6 +123,10 @@ func aplicar(cfg *Config, chave, valor string) error {
 		cfg.ProbRemocao, err = strconv.ParseFloat(valor, 64)
 	case "semente":
 		cfg.Semente, err = strconv.ParseInt(valor, 10, 64)
+	case "diretorio":
+		cfg.Diretorio = valor
+	case "tam_entrada":
+		cfg.TamEntrada, err = strconv.Atoi(valor)
 	default:
 		return fmt.Errorf("parâmetro desconhecido: %q", chave)
 	}
@@ -166,6 +178,19 @@ func validarConfig(cfg Config) error {
 	}
 	if cfg.ProbRemocao < 0 || cfg.ProbRemocao > 1 {
 		return fmt.Errorf("prob_remocao deve estar entre 0 e 1: %v", cfg.ProbRemocao)
+	}
+	switch cfg.Diretorio {
+	case "nao", "raiz", "arvore":
+	default:
+		return fmt.Errorf("diretorio inválido: %q (use nao, raiz ou arvore)", cfg.Diretorio)
+	}
+	if cfg.DiretorioEmDisco() {
+		if cfg.Blocos < 2 {
+			return fmt.Errorf("diretorio=raiz/arvore precisa de pelo menos 2 blocos: %d", cfg.Blocos)
+		}
+		if cfg.TamEntrada <= 0 || cfg.TamEntrada > cfg.TamBloco {
+			return fmt.Errorf("tam_entrada deve estar entre 1 e tam_bloco (%d): %d", cfg.TamBloco, cfg.TamEntrada)
+		}
 	}
 	return nil
 }

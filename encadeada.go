@@ -47,6 +47,10 @@ func (e *Encadeada) Criar(nome string, tamanho int) ResCriar {
 	if _, existe := e.arqs[nome]; existe {
 		return ResCriar{Falha: NomeExistente}
 	}
+	if e.diretorioCheio(len(e.arqs)) {
+		e.cnt.FalhasDiretorio++
+		return ResCriar{Falha: DiretorioCheio}
+	}
 	n := blocosPara(tamanho, e.util())
 	if n > e.d.QtdLivres() {
 		e.cnt.FalhasEspaco++

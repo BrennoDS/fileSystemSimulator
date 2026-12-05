@@ -77,13 +77,12 @@ func (d *Disco) ListaBuracos() []Buraco {
 
 // Buracos devolve quantos buracos existem e o tamanho do maior.
 func (d *Disco) Buracos() (qtd, maior int) {
-
-		for _, b := range d.ListaBuracos() {
-			qtd++
-			if b.Tam > maior {
-				maior = b.Tam
-			}
+	for _, b := range d.ListaBuracos() {
+		qtd++
+		if b.Tam > maior {
+			maior = b.Tam
 		}
+	}
 	return
 }
 
@@ -98,10 +97,22 @@ func (d *Disco) Mapa() string {
 		case b.Dono == "":
 			sb.WriteByte('?')
 		case b.Indireto:
-			sb.WriteString(strings.ToLower(b.Dono[:1]))
+			sb.WriteString(strings.ToLower(letraDoDono(b.Dono)))
 		default:
-			sb.WriteString(strings.ToUpper(b.Dono[:1]))
+			sb.WriteString(strings.ToUpper(letraDoDono(b.Dono)))
 		}
 	}
 	return sb.String()
+}
+
+// letraDoDono devolve a letra que representa o dono no mapa: a primeira letra do
+// nome do arquivo (sem o caminho) ou '#' para um diretório (nome terminado em "/").
+func letraDoDono(dono string) string {
+	if strings.HasSuffix(dono, "/") {
+		return "#"
+	}
+	if i := strings.LastIndex(dono, "/"); i >= 0 && i+1 < len(dono) {
+		return dono[i+1 : i+2]
+	}
+	return dono[:1]
 }

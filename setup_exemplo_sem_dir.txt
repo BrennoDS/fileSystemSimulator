@@ -6,6 +6,7 @@ metodo=todos
     compactacao=nao
     diretos=4
     arquivos=100
+    diretorio=nao
     tam_min=512
     tam_max=4096
     distribuicao=pequenos

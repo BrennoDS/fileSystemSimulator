@@ -74,7 +74,16 @@ func metodos(cfg Config) []string {
 	return []string{cfg.Metodo}
 }
 
+// novo cria o mecanismo e, com diretorio=arvore, acrescenta os diretórios por cima.
 func novo(cfg Config, metodo string) Mecanismo {
+	m := novoMecanismo(cfg, metodo)
+	if m == nil || cfg.Diretorio != "arvore" {
+		return m
+	}
+	return NovaArvore(m)
+}
+
+func novoMecanismo(cfg Config, metodo string) Mecanismo {
 	switch metodo {
 	case "contigua":
 		return NovaContigua(cfg)
@@ -119,11 +128,11 @@ func executar(m Mecanismo, linha string, silencioso bool) {
 		return
 	}
 	switch campos[0] {
-	
 	case "linha":
 		if len(campos) != 1 {
-
-			println("erro: uso: linha")
+			if !silencioso {
+				fmt.Println("erro: uso: linha")
+			}
 			return
 		}
 		if !silencioso {
@@ -149,6 +158,28 @@ func executar(m Mecanismo, linha string, silencioso bool) {
 				fmt.Printf("criar %s: falhou (%s)\n", campos[1], r.Falha)
 			} else {
 				fmt.Printf("criar %s: blocos %v\n", campos[1], r.Blocos)
+			}
+		}
+	case "mkdir":
+		if len(campos) != 2 {
+			if !silencioso {
+				fmt.Println("erro: uso: mkdir <caminho>")
+			}
+			return
+		}
+		arv, ok := m.(*Arvore)
+		if !ok {
+			if !silencioso {
+				fmt.Println("erro: mkdir exige diretorio=arvore no setup")
+			}
+			return
+		}
+		r := arv.Mkdir(campos[1])
+		if !silencioso {
+			if r.Falha != SemFalha {
+				fmt.Printf("mkdir %s: falhou (%s)\n", campos[1], r.Falha)
+			} else {
+				fmt.Printf("mkdir %s: blocos %v\n", campos[1], r.Blocos)
 			}
 		}
 	case "remover":

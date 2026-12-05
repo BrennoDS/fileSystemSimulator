@@ -77,6 +77,10 @@ func (n *Inode) Criar(nome string, tamanho int) ResCriar {
 	if _, existe := n.arqs[nome]; existe {
 		return ResCriar{Falha: NomeExistente}
 	}
+	if n.diretorioCheio(len(n.arqs)) {
+		n.cnt.FalhasDiretorio++
+		return ResCriar{Falha: DiretorioCheio}
+	}
 
 	nDados := blocosPara(tamanho, n.cfg.TamBloco)
 	if nDados > n.maxBlocosDados() {
@@ -216,10 +220,14 @@ func (n *Inode) EspacoDiscoLocalizacao() int {
 	return blocosInd * n.cfg.TamBloco
 }
 
-// MemoriaLocalizacao considera todos os arquivos existentes abertos,
-// cada i-node com 4*(D+3) bytes conforme a Seção 2 do enunciado.
+// MemoriaLocalizacao considera um i-node de 4*(D+3) bytes por arquivo e,
+// quando há diretório em disco, também pelo diretório raiz.
 func (n *Inode) MemoriaLocalizacao() int {
-	return len(n.arqs) * 4 * (n.cfg.Diretos + 3)
+	qtd := len(n.arqs)
+	if n.cfg.DiretorioEmDisco() {
+		qtd++ // i-node do diretório raiz
+	}
+	return qtd * 4 * (n.cfg.Diretos + 3)
 }
 
 func (n *Inode) Espalhamento() InfoEspalhamento {

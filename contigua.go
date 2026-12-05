@@ -67,11 +67,17 @@ func (c *Contigua) Criar(nome string, tamanho int) ResCriar {
 	if _, existe := c.arqs[nome]; existe {
 		return ResCriar{Falha: NomeExistente}
 	}
+	if c.diretorioCheio(len(c.arqs)) {
+		c.cnt.FalhasDiretorio++
+		return ResCriar{Falha: DiretorioCheio}
+	}
 	n := blocosPara(tamanho, c.cfg.TamBloco)
 	ini, ok := escolher(c.d.ListaBuracos(), n, c.cfg.Politica)
 	if !ok {
 		if c.d.QtdLivres() < n {
+			
 			c.cnt.FalhasEspaco++
+			
 			return ResCriar{Falha: FaltaEspaco}
 		}
 		// Há blocos livres suficientes, mas não contíguos.
@@ -81,7 +87,7 @@ func (c *Contigua) Criar(nome string, tamanho int) ResCriar {
 		}
 		if !ok {
 			c.cnt.FalhasFragmentacao++
-			return ResCriar{Falha: FragmentacaoExterna}
+			return ResCriar{ Falha: FragmentacaoExterna}
 		}
 	}
 	blocos := make([]int, 0, n)
@@ -109,7 +115,7 @@ func (c *Contigua) compactar() {
 		return itens[i].arq.Inicio < itens[j].arq.Inicio
 	})
 
-	cursor := 0
+	cursor := c.inicioDados()
 	for _, it := range itens {
 		if it.arq.Inicio != cursor {
 			for i := it.arq.Inicio; i < it.arq.Inicio+it.arq.NBlocos; i++ {

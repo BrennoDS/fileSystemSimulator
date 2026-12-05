@@ -1,0 +1,23 @@
+# Extensão: diretórios em árvore (bloco 0 = raiz; cada mkdir ocupa 1 bloco, '#' no mapa).
+metodo=todos
+blocos=16
+tam_bloco=512
+tam_ponteiro=4
+politica=first
+compactacao=nao
+diretos=4
+arquivos=0
+diretorio=arvore
+tam_entrada=128
+---
+mkdir docs
+mkdir docs/img
+criar docs/a.txt 600
+criar docs/img/foto 1000
+criar leia.txt 300
+mapa
+ler docs/img/foto 0
+ler leia.txt 0
+mkdir naoexiste/x
+criar naoexiste/y 100
+estat

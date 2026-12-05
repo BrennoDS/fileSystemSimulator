@@ -1,6 +1,7 @@
 package main
 
-import ("sort")
+import "sort"
+
 // Falha explica por que uma criação não aconteceu.
 type Falha int
 
@@ -11,6 +12,9 @@ const (
 	NomeExistente
 	TamanhoInvalido
 	LimiteInode
+	DiretorioCheio
+	DiretorioInexistente
+	CaminhoInvalido
 )
 
 func (f Falha) String() string {
@@ -25,6 +29,12 @@ func (f Falha) String() string {
 		return "tamanho inválido"
 	case LimiteInode:
 		return "excede tamanho máximo do i-node"
+	case DiretorioCheio:
+		return "diretório cheio"
+	case DiretorioInexistente:
+		return "diretório pai não existe"
+	case CaminhoInvalido:
+		return "caminho inválido"
 	}
 	return "ok"
 }
@@ -39,6 +49,7 @@ type Contadores struct {
 	FalhasEspaco       int
 	FalhasFragmentacao int
 	FalhasLimiteInode  int
+	FalhasDiretorio    int
 	BlocosMovidos      int
 	AcessosLeitura     int
 	TotalLeiturasDisco int
@@ -80,7 +91,31 @@ type base struct {
 }
 
 func novaBase(cfg Config) base {
-	return base{cfg: cfg, d: NovoDisco(cfg.Blocos, cfg.TamBloco)}
+	d := NovoDisco(cfg.Blocos, cfg.TamBloco)
+	if cfg.DiretorioEmDisco() {
+		// Extensão: o bloco 0 guarda o diretório (aparece como '#' no mapa).
+		d.Ocupar(0, "#", false)
+	}
+	return base{cfg: cfg, d: d}
+}
+
+// inicioDados é o primeiro bloco que pode receber dados de arquivos.
+func (b *base) inicioDados() int {
+	if b.cfg.DiretorioEmDisco() {
+		return 1
+	}
+	return 0
+}
+
+// capacidadeDiretorio é quantas entradas cabem no bloco do diretório.
+func (b *base) capacidadeDiretorio() int {
+	return b.cfg.TamBloco / b.cfg.TamEntrada
+}
+
+// diretorioCheio diz se não cabe mais uma entrada, dado quantos arquivos existem.
+// Sem a extensão (diretorio=nao), nunca fica cheio.
+func (b *base) diretorioCheio(qtdArquivos int) bool {
+	return b.cfg.Diretorio == "raiz" && qtdArquivos >= b.capacidadeDiretorio()
 }
 
 func (b *base) Disco() *Disco           { return b.d }

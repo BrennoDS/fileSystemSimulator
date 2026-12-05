@@ -58,6 +58,10 @@ func (f *FAT) Criar(nome string, tamanho int) ResCriar {
 	if _, existe := f.arqs[nome]; existe {
 		return ResCriar{Falha: NomeExistente}
 	}
+	if f.diretorioCheio(len(f.arqs)) {
+		f.cnt.FalhasDiretorio++
+		return ResCriar{Falha: DiretorioCheio}
+	}
 	n := blocosPara(tamanho, f.cfg.TamBloco)
 	if n > f.d.QtdLivres() {
 		f.cnt.FalhasEspaco++
