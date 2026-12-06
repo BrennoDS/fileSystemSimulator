@@ -1,5 +1,6 @@
-// Esse arquivo tem função de ditar como cada comando de mecanisno deve ou não funcionar e que falha retornar em cada caso. 
-// Ele também define as métricas que devem ser coletadas e como elas devem ser calculadas.
+// Arquivo mecanismo.go contém a interface Mecanismo (o que todo mecanismo de alocação precisa oferecer),
+// os tipos de falha de criação, os contadores e a base compartilhada (disco, configuração e diretório).
+// As fórmulas das métricas ficam em metricas.go e em cada mecanismo.
 
 package main
 

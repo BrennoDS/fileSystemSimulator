@@ -1,5 +1,6 @@
-// Como o simulador_test.go, mas com foco em testar o diretório. 
-// Ele testa a criação de arquivos, remoção, leitura e métricas relacionadas ao diretório.
+// Como o simulador_test.go, mas com foco na extensão de diretório (diretorio=raiz).
+// Testa a reserva do bloco 0, o diretório cheio, a compactação, a métrica de espaço de localização e a leitura do setup.
+
 package main
 
 import (

@@ -1,0 +1,204 @@
+diff --git a/arvore.go b/arvore.go
+index c731b90..491f9a3 100644
+--- a/arvore.go
++++ b/arvore.go
+@@ -1,4 +1,4 @@
+-// Arquivo arvore.go contém a implementação do mecanismo de alocação em árvore, que acrescenta diretórios sobre qualquer outro mecanismo de alocação.
++// Arquivo arvore.go contém a camada de diretórios em árvore (mkdir), que acrescenta diretórios por cima de qualquer mecanismo de alocação.
+ 
+ package main
+ 
+@@ -20,7 +20,8 @@ type Arvore struct {
+ 	entradas map[string]int  // entradas de cada diretório; a raiz é ""
+ }
+ 
+-// NovaArvore cria um mecanismo de alocação em árvore, acrescentando diretórios
++// NovaArvore cria a camada de diretórios em árvore por cima de um mecanismo de alocação (inner),
++// que continua sendo o responsável por alocar os blocos.
+ func NovaArvore(inner Mecanismo) *Arvore {
+ 	return &Arvore{inner: inner, dirs: map[string]bool{}, entradas: map[string]int{"": 0}}
+ }
+diff --git a/arvore_test.go b/arvore_test.go
+index f69386c..037ec98 100644
+--- a/arvore_test.go
++++ b/arvore_test.go
+@@ -1,4 +1,4 @@
+-// Arquivo arvore_test.go contém testes para o mecanismo de alocação em árvore, que acrescenta diretórios sobre qualquer outro mecanismo de alocação.
++// Arquivo arvore_test.go contém testes da camada de diretórios em árvore (mkdir), que fica por cima de qualquer mecanismo de alocação.
+ package main
+ 
+ import (
+@@ -16,7 +16,7 @@ func arvCfg(blocos, tamEntrada int) Config {
+ 	return cfg
+ }
+ 
+-// novo cria um mecanismo de alocação com diretório em árvore.
++// mecanismos lista os quatro mecanismos testados (a função novo, que os cria, está no main.go).
+ var mecanismos = []string{"contigua", "encadeada", "fat", "inode"}
+ 
+ // TestArvoreMkdirEMapa testa mkdir, criação de arquivos e o mapa do disco.
+@@ -43,7 +43,7 @@ func TestArvoreMkdirEMapa(t *testing.T) {
+ 	}
+ }
+ 
+-//TestArvoreErros testa erros de diretório e validação de caminhos.
++// TestArvoreErros testa erros de diretório e validação de caminhos.
+ func TestArvoreErros(t *testing.T) {
+ 	m := novo(arvCfg(16, 128), "contigua").(*Arvore)
+ 	m.Mkdir("docs")
+@@ -71,7 +71,7 @@ func TestArvoreErros(t *testing.T) {
+ 	}
+ }
+ 
+-//TestArvoreCadaDiretorioTemSuaCapacidade testa que cada diretório tem sua própria capacidade de entradas.
++// TestArvoreCadaDiretorioTemSuaCapacidade testa que cada diretório tem sua própria capacidade de entradas.
+ func TestArvoreCadaDiretorioTemSuaCapacidade(t *testing.T) {
+ 	// 512 / 256 = 2 entradas por diretório.
+ 	m := novo(arvCfg(32, 256), "fat").(*Arvore)
+@@ -92,7 +92,7 @@ func TestArvoreCadaDiretorioTemSuaCapacidade(t *testing.T) {
+ 	}
+ }
+ 
+-//TestArvoreLerCustaUmaLeituraPorNivel testa que ler um arquivo custa uma leitura por nível de diretório.
++// TestArvoreLerCustaUmaLeituraPorNivel testa que ler um arquivo custa uma leitura por nível de diretório.
+ func TestArvoreLerCustaUmaLeituraPorNivel(t *testing.T) {
+ 	m := novo(arvCfg(32, 64), "contigua").(*Arvore)
+ 	m.Mkdir("a")
+@@ -111,7 +111,7 @@ func TestArvoreLerCustaUmaLeituraPorNivel(t *testing.T) {
+ 	}
+ }
+ 
+-//TestArvoreMetricasNaoContamDiretoriosComoArquivos testa que métricas de arquivos não contam diretórios.
++// TestArvoreMetricasNaoContamDiretoriosComoArquivos testa que métricas de arquivos não contam diretórios.
+ func TestArvoreMetricasNaoContamDiretoriosComoArquivos(t *testing.T) {
+ 	for _, metodo := range mecanismos {
+ 		t.Run(metodo, func(t *testing.T) {
+@@ -143,8 +143,7 @@ func TestArvoreMetricasNaoContamDiretoriosComoArquivos(t *testing.T) {
+ 	}
+ }
+ 
+-
+-//TestArvoreCompactacaoPreservaRaiz testa que a compactação não remove o bloco da raiz.
++// TestArvoreCompactacaoPreservaRaiz testa que a compactação não move o bloco da raiz.
+ func TestArvoreCompactacaoPreservaRaiz(t *testing.T) {
+ 	cfg := arvCfg(8, 32)
+ 	cfg.Compactacao = true
+@@ -162,7 +161,7 @@ func TestArvoreCompactacaoPreservaRaiz(t *testing.T) {
+ 	}
+ }
+ 
+-//TestMkdirSemArvoreNaoExiste testa que diretório=raiz não cria a camada de árvore.
++// TestMkdirSemArvoreNaoExiste testa que diretório=raiz não cria a camada de árvore.
+ func TestMkdirSemArvoreNaoExiste(t *testing.T) {
+ 	m := novo(dirCfg(16, 512, 32), "contigua")
+ 	if _, ok := m.(*Arvore); ok {
+diff --git a/diretorio_test.go b/diretorio_test.go
+index 166e70c..cbee3b8 100644
+--- a/diretorio_test.go
++++ b/diretorio_test.go
+@@ -1,5 +1,6 @@
+-// Como o simulador_test.go, mas com foco em testar o diretório. 
+-// Ele testa a criação de arquivos, remoção, leitura e métricas relacionadas ao diretório.
++// Como o simulador_test.go, mas com foco na extensão de diretório (diretorio=raiz).
++// Testa a reserva do bloco 0, o diretório cheio, a compactação, a métrica de espaço de localização e a leitura do setup.
++
+ package main
+ 
+ import (
+diff --git a/main.go b/main.go
+index 10898b1..0cc8518 100644
+--- a/main.go
++++ b/main.go
+@@ -1,7 +1,8 @@
+-// Arquivo main.go contém a função principal do simulador de sistema de arquivos. 
+-// Ele lê o arquivo de configuração, interpreta os comandos e executa as operações no mecanismo de armazenamento escolhido. 
++// Arquivo main.go contém a função principal do simulador de sistema de arquivos.
++// Ele lê o arquivo de configuração, interpreta os comandos e executa as operações no mecanismo de armazenamento escolhido.
+ // O simulador suporta diferentes métodos de alocação (contígua, encadeada, FAT, inode) e pode gerar métricas em formato CSV para análise posterior.
+-// Além de ditar erros de comando, ele também valida a criação de arquivos, remoção, leitura e impressão do estado do disco e das métricas coletadas.
++// Os comandos criar, remover, ler, mapa, estat e mkdir são interpretados aqui; quem valida cada operação são os mecanismos,
++// e o main imprime o resultado (ou o erro) e segue para o próximo comando.
+ 
+ package main
+ 
+diff --git a/mecanismo.go b/mecanismo.go
+index ffd5268..25c3600 100644
+--- a/mecanismo.go
++++ b/mecanismo.go
+@@ -1,5 +1,6 @@
+-// Esse arquivo tem função de ditar como cada comando de mecanisno deve ou não funcionar e que falha retornar em cada caso. 
+-// Ele também define as métricas que devem ser coletadas e como elas devem ser calculadas.
++// Arquivo mecanismo.go contém a interface Mecanismo (o que todo mecanismo de alocação precisa oferecer),
++// os tipos de falha de criação, os contadores e a base compartilhada (disco, configuração e diretório).
++// As fórmulas das métricas ficam em metricas.go e em cada mecanismo.
+ 
+ package main
+ 
+diff --git a/metricas.go b/metricas.go
+index 8e39151..9af4c10 100644
+--- a/metricas.go
++++ b/metricas.go
+@@ -1,4 +1,4 @@
+-// Este arquivo tem função de pegar todas as métricas pedidas no documento que são necessárias para o relatório final. 
++// Este arquivo tem função de pegar todas as métricas pedidas no documento que são necessárias para o relatório final.
+ // Ele coleta as métricas de um mecanismo e imprime no formato desejado, seja em texto ou CSV.
+ 
+ package main
+diff --git a/simulador_test.go b/simulador_test.go
+index b7a8d13..142312e 100644
+--- a/simulador_test.go
++++ b/simulador_test.go
+@@ -1,5 +1,5 @@
+-// Esse arquivo vem da lógica de GO de poder fazer testes unitários, e não é parte do código principal. 
+-// Ele contém testes para validar o comportamento das diferentes 
++// Esse arquivo vem da lógica de GO de poder fazer testes unitários, e não é parte do código principal.
++// Ele contém testes para validar o comportamento das diferentes
+ // implementações de sistemas de arquivos simulados (Contigua, Encadeada, FAT, Inode) e suas métricas.
+ 
+ package main
+@@ -85,7 +85,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
+ 		}
+ 	})
+ 
+-	// FAT: A(1500: 3 bl), B(2048: 5 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
++	// FAT: A(1500: 3 bl), B(2048: 4 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
+ 	t.Run("FAT", func(t *testing.T) {
+ 		f := NovaFAT(baseCfg())
+ 
+@@ -115,7 +115,8 @@ func TestSecao5TodosMecanismos(t *testing.T) {
+ 		}
+ 	})
+ 
+-	//Inode: A(1500: 3 bl), B(2048: 5 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
++	// Inode (D = 4): A(1500: 3 bl), B(2048: 4 bl), C(1000: 2 bl), D(3000: 6 de dados + 1 indireto),
++	// E(2500: precisa de 5 + 1 indireto, há 4 livres: falha por falta de espaço)
+ 	t.Run("Inode", func(t *testing.T) {
+ 		n := NovoInode(baseCfg())
+ 
+@@ -141,7 +142,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
+ 	})
+ }
+ 
+-//Aplica continua porém agora usando política best e worst, para validar que o empate entre buracos de mesmo tamanho é resolvido pelo menor endereço.
++// TestContiguaBestWorstEmpate valida que, nas políticas best e worst, o empate entre buracos de mesmo tamanho é resolvido pelo menor endereço.
+ func TestContiguaBestWorstEmpate(t *testing.T) {
+ 	preparar := func(politica string) *Contigua {
+ 		cfg := ConfigPadrao()
+@@ -213,7 +214,7 @@ func TestContiguaFirstBestWorstDiferenca(t *testing.T) {
+ 	}
+ }
+ 
+-//TestInodeIndiretoDuploELimite valida a criação de arquivos com indireto duplo e o limite do i-node.
++// TestInodeIndiretoDuploELimite valida a criação de arquivos com indireto duplo e o limite do i-node.
+ func TestInodeIndiretoDuploELimite(t *testing.T) {
+ 	cfg := ConfigPadrao()
+ 	cfg.Blocos = 16
+@@ -288,7 +289,7 @@ func TestInodeIndiretoDuploELimite(t *testing.T) {
+ 	}
+ }
+ 
+-// TesteciracaoAtomicaEComandosInvalidos valida que a criação de arquivos é atômica e que comandos inválidos não alteram o estado do sistema.
++// TestCriacaoAtomicaEComandosInvalidos valida que a criação de arquivos é atômica e que comandos inválidos não alteram o estado do sistema.
+ func TestCriacaoAtomicaEComandosInvalidos(t *testing.T) {
+ 	cfg := ConfigPadrao()
+ 	cfg.Blocos, cfg.TamBloco, cfg.TamPonteiro, cfg.Diretos = 4, 100, 4, 2

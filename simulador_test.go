@@ -1,5 +1,5 @@
-// Esse arquivo vem da lógica de GO de poder fazer testes unitários, e não é parte do código principal. 
-// Ele contém testes para validar o comportamento das diferentes 
+// Esse arquivo vem da lógica de GO de poder fazer testes unitários, e não é parte do código principal.
+// Ele contém testes para validar o comportamento das diferentes
 // implementações de sistemas de arquivos simulados (Contigua, Encadeada, FAT, Inode) e suas métricas.
 
 package main
@@ -85,7 +85,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 		}
 	})
 
-	// FAT: A(1500: 3 bl), B(2048: 5 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
+	// FAT: A(1500: 3 bl), B(2048: 4 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
 	t.Run("FAT", func(t *testing.T) {
 		f := NovaFAT(baseCfg())
 
@@ -115,7 +115,8 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 		}
 	})
 
-	//Inode: A(1500: 3 bl), B(2048: 5 bl), C(1000: 2 bl), D(3000: 6 bl), E(2500: 5 bl)
+	// Inode (D = 4): A(1500: 3 bl), B(2048: 4 bl), C(1000: 2 bl), D(3000: 6 de dados + 1 indireto),
+	// E(2500: precisa de 5 + 1 indireto, há 4 livres: falha por falta de espaço)
 	t.Run("Inode", func(t *testing.T) {
 		n := NovoInode(baseCfg())
 
@@ -141,7 +142,7 @@ func TestSecao5TodosMecanismos(t *testing.T) {
 	})
 }
 
-//Aplica continua porém agora usando política best e worst, para validar que o empate entre buracos de mesmo tamanho é resolvido pelo menor endereço.
+// TestContiguaBestWorstEmpate valida que, nas políticas best e worst, o empate entre buracos de mesmo tamanho é resolvido pelo menor endereço.
 func TestContiguaBestWorstEmpate(t *testing.T) {
 	preparar := func(politica string) *Contigua {
 		cfg := ConfigPadrao()
@@ -213,7 +214,7 @@ func TestContiguaFirstBestWorstDiferenca(t *testing.T) {
 	}
 }
 
-//TestInodeIndiretoDuploELimite valida a criação de arquivos com indireto duplo e o limite do i-node.
+// TestInodeIndiretoDuploELimite valida a criação de arquivos com indireto duplo e o limite do i-node.
 func TestInodeIndiretoDuploELimite(t *testing.T) {
 	cfg := ConfigPadrao()
 	cfg.Blocos = 16
@@ -288,7 +289,7 @@ func TestInodeIndiretoDuploELimite(t *testing.T) {
 	}
 }
 
-// TesteciracaoAtomicaEComandosInvalidos valida que a criação de arquivos é atômica e que comandos inválidos não alteram o estado do sistema.
+// TestCriacaoAtomicaEComandosInvalidos valida que a criação de arquivos é atômica e que comandos inválidos não alteram o estado do sistema.
 func TestCriacaoAtomicaEComandosInvalidos(t *testing.T) {
 	cfg := ConfigPadrao()
 	cfg.Blocos, cfg.TamBloco, cfg.TamPonteiro, cfg.Diretos = 4, 100, 4, 2

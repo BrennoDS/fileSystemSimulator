@@ -1,4 +1,4 @@
-// Arquivo arvore.go contém a implementação do mecanismo de alocação em árvore, que acrescenta diretórios sobre qualquer outro mecanismo de alocação.
+// Arquivo arvore.go contém a camada de diretórios em árvore (mkdir), que acrescenta diretórios por cima de qualquer mecanismo de alocação.
 
 package main
 
@@ -20,7 +20,8 @@ type Arvore struct {
 	entradas map[string]int  // entradas de cada diretório; a raiz é ""
 }
 
-// NovaArvore cria um mecanismo de alocação em árvore, acrescentando diretórios
+// NovaArvore cria a camada de diretórios em árvore por cima de um mecanismo de alocação (inner),
+// que continua sendo o responsável por alocar os blocos.
 func NovaArvore(inner Mecanismo) *Arvore {
 	return &Arvore{inner: inner, dirs: map[string]bool{}, entradas: map[string]int{"": 0}}
 }
