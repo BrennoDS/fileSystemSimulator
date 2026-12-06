@@ -1,0 +1,49 @@
+metodo=todos
+    blocos=64
+    tam_bloco=512
+    tam_ponteiro=4
+    politica=first
+    compactacao=nao
+    diretos=4
+    arquivos=100
+    diretorio=raiz
+    tam_min=512
+    tam_max=4096
+    distribuicao=pequenos
+    prob_remocao=0.4
+    semente=42
+    ---
+    criar A 1500
+    mapa
+    linha
+    criar B 3000
+    mapa
+    linha
+    criar C 2048
+    mapa
+    linha
+    criar D 2500
+    mapa
+    linha
+    remover B
+    mapa
+    linha
+    remover D
+    mapa
+    linha
+    criar E 4096
+    mapa
+    linha
+    criar F 1800
+    mapa
+    linha
+    ler E 0
+    mapa
+    linha
+    ler E 3500
+    mapa
+    linha
+    ler F 1200
+    mapa
+    linha
+    estat

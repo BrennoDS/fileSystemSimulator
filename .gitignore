@@ -1,0 +1,13 @@
+# Binário compilado do simulador
+simulador
+*.exe
+
+# Arquivos temporários e resultados locais (ajuste se quiser versionar)
+*.tmp
+*.out
+*.csv
+
+# Pastas para figuras de gráficos e python
+figuras/
+venv/
+__pycache__/

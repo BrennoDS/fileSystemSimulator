@@ -1,0 +1,29 @@
+# Extensão: o bloco 0 guarda o diretório (aparece como '#' no mapa).
+# 512 / 128 = 4 entradas: o quinto arquivo falha por diretório cheio.
+metodo=todos
+blocos=16
+tam_bloco=512
+tam_ponteiro=4
+politica=first
+compactacao=nao
+diretos=4
+arquivos=0
+diretorio=raiz
+tam_entrada=128
+---
+criar A 1500
+mapa
+linha
+criar B 2048
+mapa
+linha
+criar C 1000
+mapa
+linha
+criar D 600
+mapa
+linha
+criar E 100
+linha
+mapa
+linha
